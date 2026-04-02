@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MMORPG Portal{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'advertisement_list' %}">🎮 MMORPG Portal</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'advertisement_list' %}">📋 Все объявления</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'advertisement_create' %}">📝 Создать объявление</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'my_advertisements' %}">⭐ Мои объявления</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'my_replies' %}">💬 Мои отклики</a>
+                    </li>
+                    {% if user.is_staff %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'newsletter_list' %}">📧 Рассылки</a>
+                    </li>
+                    {% endif %}
+                    {% endif %}
+                </ul>
+
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown">
+                            👤 {{ user.username }}
+                            {% if user.is_superuser %}
+                                <span class="badge bg-danger">ADMIN</span>
+                            {% endif %}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}">📊 Мой профиль</a></li>
+                            <li><a class="dropdown-item" href="{% url 'my_advertisements' %}">📝 Мои объявления</a></li>
+                            <li><a class="dropdown-item" href="{% url 'my_replies' %}">💬 Мои отклики</a></li>
+                            {% if user.is_superuser %}
+                            <li><hr class="dropdown-divider"></li>
+                            {% if user.is_staff %}
+                            <li><a class="dropdown-item text-info" href="{% url 'newsletter_list' %}">📧 Управление рассылками</a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item text-warning" href="/admin/" target="_blank">⚙️ Админ-панель</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger">🚪 Выйти</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">🔑 Войти</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">📝 Регистрация</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {% if message.tags == 'success' %}
+                        ✅
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}
+                        ❌
+                    {% elif message.tags == 'warning' %}
+                        ⚠️
+                    {% elif message.tags == 'info' %}
+                        ℹ️
+                    {% endif %}
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>🎮 MMORPG Portal</h5>
+                    <p>Фанатский сервер для поиска товарищей по игре</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <h5>🔗 Быстрые ссылки</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'advertisement_list' %}" class="text-light">Все объявления</a></li>
+                        {% if user.is_authenticated %}
+                        <li><a href="{% url 'advertisement_create' %}" class="text-light">Создать объявление</a></li>
+                        <li><a href="{% url 'my_advertisements' %}" class="text-light">Мои объявления</a></li>
+                        {% else %}
+                        <li><a href="{% url 'login' %}" class="text-light">Войти в систему</a></li>
+                        <li><a href="{% url 'register' %}" class="text-light">Зарегистрироваться</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <small>&copy; 2025 MMORPG Portal. Все права защищены.</small>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

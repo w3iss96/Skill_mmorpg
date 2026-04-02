@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Подтверждение email - MMORPG Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Подтверждение email</h4>
+            </div>
+            <div class="card-body">
+                <p>На вашу почту отправлен код подтверждения. Введите его ниже:</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="code" class="form-label">Код подтверждения</label>
+                        <input type="text" class="form-control" id="code" name="code" maxlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Подтвердить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

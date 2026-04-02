@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои объявления - MMORPG Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Мои объявления</h1>
+        
+        <div class="mb-3">
+            <a href="{% url 'advertisement_create' %}" class="btn btn-primary">Создать новое объявление</a>
+            <a href="{% url 'advertisement_list' %}" class="btn btn-secondary">Все объявления</a>
+        </div>
+
+        {% for ad in advertisements %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ ad.title }}</h5>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            Категория: {{ ad.get_category_display }} | 
+                            Создано: {{ ad.created_at|date:"d.m.Y H:i" }} |
+                            Откликов: {{ ad.replies.count }}
+                        </small>
+                    </p>
+                    <div class="card-text">{{ ad.content|safe|truncatewords:50 }}</div>
+                    <div class="mt-2">
+                        <a href="{% url 'advertisement_detail' ad.pk %}" class="btn btn-secondary">Подробнее</a>
+                        <a href="{% url 'advertisement_update' ad.pk %}" class="btn btn-warning">Редактировать</a>
+                        <a href="{% url 'my_replies' %}" class="btn btn-info">Управление откликами</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="alert alert-info">
+                У вас пока нет объявлений. 
+                <a href="{% url 'advertisement_create' %}">Создайте первое объявление!</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

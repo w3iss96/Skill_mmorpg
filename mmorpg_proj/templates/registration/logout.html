@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Выход - MMORPG Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Выход из системы</h4>
+            </div>
+            <div class="card-body text-center">
+                <p>Вы уверены, что хотите выйти?</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger me-2">Да, выйти</button>
+                    <a href="{% url 'advertisement_list' %}" class="btn btn-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Профиль - MMORPG Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h1 class="mb-4">Профиль пользователя</h1>
+        
+        <!-- Информация о пользователе -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">👤 Информация о пользователе</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Имя пользователя:</strong> {{ user.username }}</p>
+                        <p><strong>Email:</strong> {{ user.email }}</p>
+                        <p><strong>Дата регистрации:</strong> {{ user.date_joined|date:"d.m.Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Статус:</strong> 
+                            {% if user.is_verified %}
+                                <span class="badge bg-success">✅ Подтвержден</span>
+                            {% else %}
+                                <span class="badge bg-warning">⏳ Не подтвержден</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Последний вход:</strong> {{ user.last_login|date:"d.m.Y H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3>{{ user_ads.count }}</h3>
+                        <p class="card-text">Мои объявления</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3>{{ user_replies.count }}</h3>
+                        <p class="card-text">Мои отклики</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3>{{ replies_to_my_ads.count }}</h3>
+                        <p class="card-text">Отклики на мои объявления</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Быстрые действия -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">🚀 Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <h5>📝 Объявления</h5>
+                                <p class="card-text">Управление вашими объявлениями</p>
+                                <div class="btn-group-vertical w-100">
+                                    <a href="{% url 'advertisement_create' %}" class="btn btn-success mb-2">Создать новое</a>
+                                    <a href="{% url 'my_advertisements' %}" class="btn btn-primary">Мои объявления</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <h5>💬 Отклики</h5>
+                                <p class="card-text">Управление откликами</p>
+                                <div class="btn-group-vertical w-100">
+                                    <a href="{% url 'my_replies' %}" class="btn btn-info mb-2">Отклики на мои объявления</a>
+                                    <a href="{% url 'advertisement_list' %}" class="btn btn-secondary">Оставить отклик</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Последние активности -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">📊 Последняя активность</h5>
+            </div>
+            <div class="card-body">
+                {% if user_ads %}
+                    <h6>Последние объявления:</h6>
+                    <ul class="list-group list-group-flush">
+                        {% for ad in user_ads|slice:":3" %}
+                            <li class="list-group-item">
+                                <a href="{% url 'advertisement_detail' ad.pk %}">{{ ad.title }}</a>
+                                <small class="text-muted">({{ ad.created_at|date:"d.m.Y" }})</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">У вас пока нет объявлений</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a href="{% url 'advertisement_list' %}" class="btn btn-secondary">На главную</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

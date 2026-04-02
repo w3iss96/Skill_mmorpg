@@ -1,0 +1,91 @@
+<!-- templates/newsletter/list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Рассылки - MMORPG Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-newspaper me-2"></i>Новостные рассылки</h1>
+        <a href="{% url 'newsletter_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>Создать рассылку
+        </a>
+    </div>
+
+    {% if newsletters %}
+        <div class="row">
+            {% for newsletter in newsletters %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 {% if newsletter.status == 'sent' %}border-success{% elif newsletter.status == 'sending' %}border-warning{% else %}border-secondary{% endif %}">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">{{ newsletter.title }}</h5>
+                            <span class="badge
+                                {% if newsletter.status == 'sent' %}bg-success
+                                {% elif newsletter.status == 'sending' %}bg-warning
+                                {% elif newsletter.status == 'cancelled' %}bg-danger
+                                {% else %}bg-secondary{% endif %}">
+                                {{ newsletter.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">{{ newsletter.content|truncatewords:30 }}</p>
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-user me-1"></i>Автор: {{ newsletter.author.username }}<br>
+                                    <i class="fas fa-calendar me-1"></i>Создано: {{ newsletter.created_at|date:"d.m.Y H:i" }}<br>
+                                    {% if newsletter.sent_at %}
+                                        <i class="fas fa-paper-plane me-1"></i>Отправлено: {{ newsletter.sent_at|date:"d.m.Y H:i" }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            {% if newsletter.status == 'draft' %}
+                                <div class="btn-group w-100">
+                                    <a href="{% url 'send_newsletter' newsletter.pk %}"
+                                       class="btn btn-success"
+                                       onclick="return confirm('Отправить рассылку всем пользователям?')">
+                                        <i class="fas fa-paper-plane me-1"></i>Отправить
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if is_paginated %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперед</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-newspaper fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">Нет созданных рассылок</h4>
+            <p class="text-muted">Создайте первую рассылку для пользователей</p>
+            <a href="{% url 'newsletter_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Создать рассылку
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

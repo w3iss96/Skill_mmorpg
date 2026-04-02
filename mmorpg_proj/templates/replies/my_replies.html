@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои отклики - MMORPG Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Отклики на мои объявления</h1>
+
+        <!-- Фильтр по объявлениям -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Фильтр откликов</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-center">
+                    <div class="col-md-6">
+                        <label for="advertisement" class="form-label">Объявление:</label>
+                        <select name="advertisement" id="advertisement" class="form-select">
+                            <option value="">Все объявления</option>
+                            {% for ad in user_advertisements %}
+                                <option value="{{ ad.id }}"
+                                        {% if current_advertisement == ad.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ ad.title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-filter"></i> Применить фильтр
+                        </button>
+                        <a href="{% url 'my_replies' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Сбросить
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Информация о фильтре -->
+        {% if current_advertisement %}
+            <div class="alert alert-info d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="fas fa-info-circle me-2"></i>
+                    Показаны отклики для выбранного объявления
+                </div>
+                <a href="{% url 'my_replies' %}" class="btn btn-sm btn-outline-info">
+                    Показать все отклики
+                </a>
+            </div>
+        {% endif %}
+
+        <!-- Список откликов -->
+        {% for reply in replies %}
+            <div class="card mb-3 {% if reply.is_accepted %}border-success{% else %}border-warning{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h5 class="card-title">
+                                Отклик на: <a href="{% url 'advertisement_detail' reply.advertisement.pk %}"
+                                             class="text-decoration-none">
+                                    {{ reply.advertisement.title }}
+                                </a>
+                            </h5>
+                            <p class="card-text">{{ reply.text }}</p>
+                            <p class="text-muted">
+                                <i class="fas fa-user me-1"></i>От: {{ reply.author.username }} |
+                                <i class="fas fa-calendar me-1"></i>{{ reply.created_at|date:"d.m.Y H:i" }}
+                                {% if reply.is_accepted %}
+                                    <span class="badge bg-success ms-2"><i class="fas fa-check"></i> Принят</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark ms-2"><i class="fas fa-clock"></i> Ожидает</span>
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        {% if not reply.is_accepted %}
+                            <div class="btn-group-vertical ms-3">
+                                <a href="{% url 'accept_reply' reply.pk %}" class="btn btn-success btn-sm">
+                                    <i class="fas fa-check"></i> Принять
+                                </a>
+                                <a href="{% url 'delete_reply' reply.pk %}" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash"></i> Удалить
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="ms-3">
+                                <span class="badge bg-success p-2">
+                                    <i class="fas fa-check-circle"></i> Принят
+                                </span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="alert alert-info text-center py-4">
+                <i class="fas fa-comments fa-2x mb-3"></i>
+                <h5>
+                    {% if current_advertisement %}
+                        Нет откликов для выбранного объявления
+                    {% else %}
+                        Пока нет откликов на ваши объявления
+                    {% endif %}
+                </h5>
+                <p class="mb-0 text-muted">
+                    {% if not current_advertisement %}
+                        Отклики других пользователей на ваши объявления появятся здесь
+                    {% endif %}
+                </p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: transform 0.2s;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    .border-success {
+        border-left: 4px solid #198754 !important;
+    }
+    .border-warning {
+        border-left: 4px solid #ffc107 !important;
+    }
+</style>
+{% endblock %}

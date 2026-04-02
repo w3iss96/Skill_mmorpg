@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Объявления - MMORPG Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Объявления</h1>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'advertisement_create' %}" class="btn btn-primary mb-4">Создать объявление</a>
+        {% endif %}
+
+        {% for ad in advertisements %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ ad.title }}</h5>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            ID: {{ ad.id }} |
+                            Категория: {{ ad.get_category_display }} |
+                            Автор: {{ ad.author.username }} |
+                            {{ ad.created_at|date:"d.m.Y H:i" }}
+                            {% if user == ad.author %}
+                                <span class="badge bg-primary ms-2">Ваше объявление</span>
+                            {% endif %}
+                        </small>
+                    </p>
+                    <div class="card-text">{{ ad.content|safe|truncatewords:30 }}</div>
+                    <div class="mt-2">
+                        <a href="{% url 'advertisement_detail' ad.pk %}" class="btn btn-secondary">Подробнее</a>
+                        {% if user == ad.author or user.is_superuser %}
+                            <a href="{% url 'advertisement_update' ad.pk %}" class="btn btn-outline-warning btn-sm">
+                                ✏️ Редактировать (ID: {{ ad.id }})
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="alert alert-info">
+                Пока нет объявлений.
+                {% if user.is_authenticated %}
+                    <a href="{% url 'advertisement_create' %}">Создайте первое объявление!</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Войдите</a>, чтобы создать объявление.
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
